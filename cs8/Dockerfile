@@ -15,7 +15,7 @@ RUN dnf update -y && \
 ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk
 ENV JRE_HOME=/usr/lib/jvm/jre-17-openjdk
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
-ENV DBHOSTNAME="mariadb"
+ENV DBHOSTNAME="postgresdb"
 
 RUN ln -s /usr/bin/python3 /usr/bin/python
 
