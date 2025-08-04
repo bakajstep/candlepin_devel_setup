@@ -9,13 +9,13 @@ RUN for i in $(ls /etc/yum.repos.d); do sed -i -e "s/mirrorlist.*//g" /etc/yum.r
 # Install necessary packages
 RUN dnf update -y && \
     dnf module enable -y pki-core pki-deps postgresql:12 && \
-    dnf install -y gcc make java-17-openjdk-devel gettext openssl tomcat wget unzip git systemd postgresql python3 python3-libxml2 python3-requests jss && \
+    dnf install -y gcc make java-17-openjdk-devel gettext openssl tomcat wget unzip git systemd postgresql mysql python3 python3-libxml2 python3-requests jss && \
     dnf clean all
 
 ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk
 ENV JRE_HOME=/usr/lib/jvm/jre-17-openjdk
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
-ENV DBHOSTNAME="postgresdb"
+ENV DBHOSTNAME="mariadb"
 
 RUN ln -s /usr/bin/python3 /usr/bin/python
 

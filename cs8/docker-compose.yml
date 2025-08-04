@@ -21,11 +21,14 @@ services:
 
   mariadb:
     image: mariadb:10.6.14
-    command: --transaction-isolation=READ-COMMITTED --innodb-print-all-deadlocks=ON
+    command: --transaction-isolation=READ-COMMITTED --innodb-print-all-deadlocks=ON --character-set-server=utf8 --collation-server=utf8_general_ci
     container_name: mariadb
+    volumes:
+      - ../conf/init_mariadb.sql:/docker-entrypoint-initdb.d/init.sql
     environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
       MARIADB_USER: candlepin
-      MARIADB_PASSWORD: candlepin
+      MYSQL_PASSWORD: ""
       MARIADB_DATABASE: candlepin
       MARIADB_ROOT_PASSWORD: candlepin
     ports:
