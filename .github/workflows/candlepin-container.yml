@@ -1,0 +1,56 @@
+name: Candlepin Container Smoke Test
+
+on:
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  candlepin-container:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Clone candlepin repo for volume mount
+        run: |
+          mkdir -p ../candlepin
+          git clone --depth 1 https://github.com/candlepin/candlepin.git ../candlepin
+
+      - name: Build and start containers
+        run: |
+          docker compose -f cs9/docker-compose.yml up --build -d
+
+      - name: Wait for candlepin container
+        run: |
+          for i in $(seq 1 20); do
+            status=$(docker inspect -f '{{.State.Status}}' candlepin 2>/dev/null || true)
+            if [ "$status" = "running" ]; then
+              exit 0
+            fi
+            if [ "$status" = "exited" ] || [ "$status" = "dead" ]; then
+              echo "Candlepin container is not running (status=$status)."
+              docker compose -f cs9/docker-compose.yml logs --no-color candlepin
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "Candlepin container did not reach running state."
+          docker compose -f cs9/docker-compose.yml logs --no-color candlepin
+          exit 1
+
+      - name: Deploy Candlepin
+        timeout-minutes: 25
+        run: |
+          docker compose -f cs9/docker-compose.yml exec -T candlepin ./bin/deployment/deploy -gaH
+
+      - name: Wait for status endpoint
+        run: |
+          for i in $(seq 1 30); do
+            if curl -k -fsS https://localhost:8443/candlepin/status; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Candlepin status endpoint did not become ready in time."
+          exit 1
+
